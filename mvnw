@@ -16,4 +16,4 @@ if [ ! -f "$WRAPPER_JAR" ]; then
     curl -fsSL "$WRAPPER_URL" -o "$WRAPPER_JAR"
 fi
 
-java -jar "$WRAPPER_JAR" "$@"
+exec java -classpath "$WRAPPER_JAR" "-Dmaven.multiModuleProjectDirectory=$(pwd)" org.apache.maven.wrapper.MavenWrapperMain "$@"
