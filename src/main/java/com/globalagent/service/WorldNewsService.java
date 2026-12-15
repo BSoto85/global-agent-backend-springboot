@@ -52,11 +52,21 @@ public class WorldNewsService {
                 List<Map<String, Object>> articles = (List<Map<String, Object>>) topNews.get(0).get("news");
                 if (articles == null || articles.isEmpty()) continue;
 
-                int middle = articles.size() / 2;
+                // Only consider articles with substantive text; caption-only
+                // entries produce garbage AI summaries downstream.
+                List<Map<String, Object>> usableArticles = articles.stream()
+                        .filter(a -> a.get("text") != null && a.get("text").toString().length() > 200)
+                        .toList();
+                if (usableArticles.isEmpty()) {
+                    log.warn("No articles with usable text for country: {}", country.name());
+                    continue;
+                }
+
+                int middle = usableArticles.size() / 2;
                 List<Map<String, Object>> selected = List.of(
-                        articles.get(0),
-                        articles.get(middle),
-                        articles.get(articles.size() - 1)
+                        usableArticles.get(0),
+                        usableArticles.get(middle),
+                        usableArticles.get(usableArticles.size() - 1)
                 );
 
                 for (Map<String, Object> article : selected) {
