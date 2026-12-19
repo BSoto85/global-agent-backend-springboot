@@ -70,6 +70,11 @@ public class AiQuestionService {
             CaseFile caseFile = caseFileRepository.findByArticleId(articleId)
                     .orElseThrow(() -> new RuntimeException("Case file not found: " + articleId));
 
+            // Replace any previously stored set so regenerating (or a repeated
+            // pipeline pass) can never stack duplicate questions on a case.
+            youngerRepository.deleteByCaseFileId(caseFile.getId());
+            olderRepository.deleteByCaseFileId(caseFile.getId());
+
             int youngerCount = 0;
             int olderCount = 0;
 

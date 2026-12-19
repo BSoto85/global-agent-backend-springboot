@@ -89,6 +89,22 @@ class WorldNewsServiceTest {
     }
 
     @Test
+    void deduplicatesSelectionWhenOnlyTwoUsableArticles() {
+        List<Map<String, Object>> articles = List.of(
+                article(1, 10), article(2, 500), article(3, 500));
+        stubExchange(new ResponseEntity<>(responseWithArticles(articles), HttpStatus.OK));
+
+        List<WorldNewsService.ArticleResult> results =
+                service.fetchAndStoreArticles(List.of(canada()), translationService, caseFileService);
+
+        assertThat(results).hasSize(2);
+        ArgumentCaptor<Integer> ids = ArgumentCaptor.forClass(Integer.class);
+        verify(caseFileService, org.mockito.Mockito.times(2))
+                .saveCaseFile(eq(1L), ids.capture(), anyString(), anyString(), anyString(), anyString());
+        assertThat(ids.getAllValues()).containsExactly(2, 3);
+    }
+
+    @Test
     void translatesContentAndTitleForNonEnglishCountries() {
         List<Map<String, Object>> articles = List.of(article(1, 500), article(2, 500), article(3, 500));
         stubExchange(new ResponseEntity<>(responseWithArticles(articles), HttpStatus.OK));

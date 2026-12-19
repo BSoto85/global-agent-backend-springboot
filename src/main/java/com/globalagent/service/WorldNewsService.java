@@ -63,11 +63,16 @@ public class WorldNewsService {
                 }
 
                 int middle = usableArticles.size() / 2;
+                // Dedupe: with only two usable articles, middle and last are the
+                // same entry; a duplicate here would generate that article's
+                // questions twice.
                 List<Map<String, Object>> selected = List.of(
-                        usableArticles.get(0),
-                        usableArticles.get(middle),
-                        usableArticles.get(usableArticles.size() - 1)
-                );
+                                usableArticles.get(0),
+                                usableArticles.get(middle),
+                                usableArticles.get(usableArticles.size() - 1))
+                        .stream()
+                        .distinct()
+                        .toList();
 
                 for (Map<String, Object> article : selected) {
                     int articleId = ((Number) article.get("id")).intValue();

@@ -92,6 +92,22 @@ class AiQuestionServiceTest {
     }
 
     @Test
+    void clearsExistingQuestionsBeforeStoringNewSet() {
+        String json = """
+                {"questionsForYounger": [{"question": "q1", "answers": ["a", "b", "c", "d"]}]}
+                """;
+        CaseFile caseFile = CaseFile.builder().id(7L).articleId(5).build();
+        when(restTemplate.postForEntity(eq(API_URL), any(HttpEntity.class), eq(Map.class)))
+                .thenReturn(responseWithText(json));
+        when(caseFileRepository.findByArticleId(5)).thenReturn(Optional.of(caseFile));
+
+        service.generateAndStoreQuestions("young", "old", 5);
+
+        verify(youngerRepository).deleteByCaseFileId(7L);
+        verify(olderRepository).deleteByCaseFileId(7L);
+    }
+
+    @Test
     void handlesResponseWithoutQuestionKeys() {
         when(restTemplate.postForEntity(eq(API_URL), any(HttpEntity.class), eq(Map.class)))
                 .thenReturn(responseWithText("{}"));
