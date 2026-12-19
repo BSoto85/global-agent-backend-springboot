@@ -19,6 +19,7 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -89,6 +90,22 @@ class AuthServiceTest {
         ArgumentCaptor<User> userCaptor = ArgumentCaptor.forClass(User.class);
         verify(userRepository).save(userCaptor.capture());
         assertThat(userCaptor.getValue().getDob()).isNull();
+    }
+
+    @Test
+    void registerReturnsExistingUserWhenUidAlreadyRegistered() {
+        RegisterRequest request = RegisterRequest.builder()
+                .uid("uid-1")
+                .email("a@b.com")
+                .build();
+        User existing = User.builder().id(9L).uid("uid-1").email("a@b.com").build();
+        when(userRepository.findByUid("uid-1")).thenReturn(Optional.of(existing));
+
+        UserDto dto = authService.register(request);
+
+        assertThat(dto.getId()).isEqualTo(9L);
+        verify(userRepository, never()).save(any(User.class));
+        verify(statsRepository, never()).save(any(Stats.class));
     }
 
     @Test

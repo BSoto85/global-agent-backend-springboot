@@ -23,6 +23,13 @@ public class AuthService {
 
     @Transactional
     public UserDto register(RegisterRequest request) {
+        return userRepository
+                .findByUid(request.getUid())
+                .map(DtoMapper::toUserDto)
+                .orElseGet(() -> createRegisteredUser(request));
+    }
+
+    private UserDto createRegisteredUser(RegisterRequest request) {
         LocalDate dob = null;
         if (request.getDob() != null && !request.getDob().isBlank()) {
             dob = LocalDate.parse(request.getDob());
