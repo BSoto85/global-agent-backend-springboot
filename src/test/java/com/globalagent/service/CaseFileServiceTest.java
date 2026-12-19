@@ -47,6 +47,22 @@ class CaseFileServiceTest {
     }
 
     @Test
+    void getCaseFilesByCountrySortsNewestFirstWithNullsLast() {
+        CaseFile oldest = CaseFile.builder().id(1L).articleId(1).publishDate("2024-01-01").build();
+        CaseFile undated = CaseFile.builder().id(2L).articleId(2).build();
+        CaseFile sameDayFirstInserted = CaseFile.builder().id(3L).articleId(3).publishDate("2026-12-19").build();
+        CaseFile sameDayLastInserted = CaseFile.builder().id(4L).articleId(4).publishDate("2026-12-19").build();
+        when(caseFileRepository.findByCountryId(5L))
+                .thenReturn(List.of(oldest, undated, sameDayFirstInserted, sameDayLastInserted));
+
+        List<CaseFileDto> dtos = caseFileService.getCaseFilesByCountry(5L);
+
+        // Same publish date: newest-inserted row first; undated rows last.
+        assertThat(dtos).extracting(CaseFileDto::getId)
+                .containsExactly(4L, 3L, 1L, 2L);
+    }
+
+    @Test
     void getCaseFileByIdReturnsDto() {
         CaseFile caseFile = CaseFile.builder().id(2L).articleId(11).build();
         when(caseFileRepository.findById(2L)).thenReturn(Optional.of(caseFile));

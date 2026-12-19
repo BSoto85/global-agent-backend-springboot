@@ -11,6 +11,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Comparator;
 import java.util.List;
 
 @Service
@@ -22,7 +23,13 @@ public class CaseFileService {
 
     @Transactional(readOnly = true)
     public List<CaseFileDto> getCaseFilesByCountry(Long countryId) {
+        // Newest cases first: descending publish date (undated last), with the
+        // newest-inserted row winning ties on the same day.
         return caseFileRepository.findByCountryId(countryId).stream()
+                .sorted(Comparator
+                        .comparing(CaseFile::getPublishDate,
+                                Comparator.nullsLast(Comparator.reverseOrder()))
+                        .thenComparing(CaseFile::getId, Comparator.reverseOrder()))
                 .map(DtoMapper::toCaseFileDto)
                 .toList();
     }
