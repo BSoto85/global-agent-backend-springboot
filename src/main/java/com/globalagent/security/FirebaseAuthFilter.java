@@ -29,7 +29,8 @@ public class FirebaseAuthFilter implements Filter {
         }
 
         String path = httpRequest.getRequestURI();
-        if (path.equals("/api/stats/leaderboard")) {
+        if (path.equals("/api/stats/leaderboard")
+                || path.equals("/api/stats/leaderboard/weekly")) {
             chain.doFilter(request, response);
             return;
         }

@@ -42,6 +42,15 @@ CREATE TABLE IF NOT EXISTS case_files (
     photo_url TEXT
 );
 
+CREATE TABLE IF NOT EXISTS case_completions (
+    id BIGSERIAL PRIMARY KEY,
+    user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    article_id INTEGER NOT NULL,
+    xp_awarded INTEGER NOT NULL DEFAULT 0,
+    completed_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (user_id, article_id)
+);
+
 CREATE TABLE IF NOT EXISTS questions_younger (
     id BIGSERIAL PRIMARY KEY,
     y_question VARCHAR(150) NOT NULL,

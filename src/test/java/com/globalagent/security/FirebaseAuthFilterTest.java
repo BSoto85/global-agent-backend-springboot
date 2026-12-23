@@ -42,6 +42,17 @@ class FirebaseAuthFilterTest {
     }
 
     @Test
+    void letsWeeklyLeaderboardThroughWithoutToken() throws Exception {
+        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/stats/leaderboard/weekly");
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        MockFilterChain chain = new MockFilterChain();
+
+        filter.doFilter(request, response, chain);
+
+        assertThat(chain.getRequest()).isNotNull();
+    }
+
+    @Test
     void rejectsRequestWithoutAuthorizationHeader() throws Exception {
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/profile/1");
         MockHttpServletResponse response = new MockHttpServletResponse();
